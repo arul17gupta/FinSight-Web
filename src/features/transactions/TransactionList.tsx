@@ -7,6 +7,7 @@ interface TransactionListProps {
   transactions: Transaction[]
   onEdit: (tx: Transaction) => void
   onDelete: (id: string) => void
+  readOnly?: boolean
 }
 
 const formatINR = (amount: number) =>
@@ -24,13 +25,14 @@ const CATEGORY_COLORS: Record<string, string> = {
   Shopping: 'bg-purple-500/15 text-purple-400',
   Entertainment: 'bg-pink-500/15 text-pink-400',
   Utilities: 'bg-yellow-500/15 text-yellow-400',
+  Housing: 'bg-indigo-500/15 text-indigo-400',
   Healthcare: 'bg-green-500/15 text-green-400',
   Education: 'bg-cyan-500/15 text-cyan-400',
   Income: 'bg-emerald-500/15 text-emerald-400',
   Others: 'bg-gray-500/15 text-gray-400',
 }
 
-export const TransactionList: React.FC<TransactionListProps> = ({ transactions, onEdit, onDelete }) => {
+export const TransactionList: React.FC<TransactionListProps> = ({ transactions, onEdit, onDelete, readOnly = false }) => {
   if (transactions.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -102,7 +104,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({ transactions, 
             </div>
 
             {/* Actions (visible on hover) */}
-            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
+            {!readOnly && <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
               <Button
                 id={`edit-tx-${tx.id}`}
                 size="icon"
@@ -121,7 +123,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({ transactions, 
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
-            </div>
+            </div>}
           </div>
         )
       })}

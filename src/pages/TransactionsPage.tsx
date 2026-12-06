@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dialog'
 import { TransactionForm } from '../features/transactions/TransactionForm'
 import { TransactionList } from '../features/transactions/TransactionList'
+import { useAppConfig } from '@/lib/useAppConfig'
 import {
   getAllTransactions,
   addTransaction,
@@ -27,6 +28,7 @@ export const TransactionsPage: React.FC = () => {
   const [transactions, setTransactions] = useState<Transaction[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const { readOnly } = useAppConfig()
 
   // Modal state
   const [showForm, setShowForm] = useState(false)
@@ -127,7 +129,7 @@ export const TransactionsPage: React.FC = () => {
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           </Button>
-          <Button
+          {!readOnly && <Button
             id="add-transaction-btn"
             onClick={() => { setEditTarget(null); setShowForm(true) }}
             className="gap-2"
@@ -135,7 +137,7 @@ export const TransactionsPage: React.FC = () => {
           >
             <Plus className="h-4 w-4" />
             Add Transaction
-          </Button>
+          </Button>}
         </div>
       </div>
 
@@ -257,6 +259,7 @@ export const TransactionsPage: React.FC = () => {
               transactions={filtered}
               onEdit={handleEdit}
               onDelete={handleDelete}
+              readOnly={readOnly}
             />
           )}
         </CardContent>

@@ -6,6 +6,7 @@ import {
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { getOverallAnalytics, getInsights, type AnalyticsData, type InsightsData } from '../features/analytics/AnalyticsService'
+import { useAppConfig } from '@/lib/useAppConfig'
 
 type Page = 'home' | 'transactions' | 'analytics'
 
@@ -28,11 +29,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null)
   const [insights, setInsights] = useState<InsightsData | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
+  const { readOnly } = useAppConfig()
 
   useEffect(() => {
     Promise.all([getOverallAnalytics(), getInsights()])
       .then(([a, i]) => { setAnalytics(a); setInsights(i) })
-      .catch(() => {/* silently fail — backend may not be running */})
+      .catch(() => setError(true))
       .finally(() => setLoading(false))
   }, [])
 
@@ -62,7 +65,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               Personal Finance Intelligence
             </span>
           </div>
-          <h1 className="text-3xl font-bold text-gradient mb-2">Welcome to FinanceIQ</h1>
+          <h1 className="text-3xl font-bold text-gradient mb-2">Welcome to FinSight</h1>
           <p className="text-muted-foreground max-w-lg text-sm leading-relaxed">
             Track transactions, understand spending patterns, and make smarter financial decisions — all in one place.
           </p>
@@ -73,7 +76,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               className="gap-2 text-sm"
               style={{ background: 'oklch(0.65 0.22 280)', color: 'white' }}
             >
-              <CreditCard className="h-4 w-4" /> Add Transaction
+              <CreditCard className="h-4 w-4" /> {readOnly ? 'View Transactions' : 'Add Transaction'}
             </Button>
             <Button
               id="hero-analytics"
@@ -86,6 +89,18 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           </div>
         </div>
       </div>
+
+      {/* ── Loading / error ────────────────────────────────────── */}
+      {loading && (
+        <p data-testid="home-loading-text" className="text-sm text-muted-foreground">
+          Loading your dashboard…
+        </p>
+      )}
+      {!loading && error && (
+        <p data-testid="home-error-text" className="text-sm text-muted-foreground">
+          Couldn't reach the server. It may still be waking up; refresh the page in a moment.
+        </p>
+      )}
 
       {/* ── Live summary stats ─────────────────────────────────── */}
       {!loading && analytics && (

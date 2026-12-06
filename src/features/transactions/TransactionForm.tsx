@@ -10,7 +10,7 @@ import type { Transaction } from './TransactionService'
 
 const CATEGORIES = [
   'Food', 'Transport', 'Shopping', 'Entertainment',
-  'Utilities', 'Healthcare', 'Education', 'Income', 'Others',
+  'Utilities', 'Housing', 'Healthcare', 'Education', 'Income', 'Others',
 ]
 
 interface TransactionFormProps {

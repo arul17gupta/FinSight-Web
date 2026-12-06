@@ -2,21 +2,25 @@ import { useState } from 'react'
 import { HomePage } from './pages/HomePage'
 import { TransactionsPage } from './pages/TransactionsPage'
 import { AnalyticsPage } from './pages/AnalyticsPage'
+import { useAppConfig } from './lib/useAppConfig'
+import { FinSightLogo } from './components/finsight-logo'
+import { ServerWakeGate } from './components/server-wake-gate'
 import {
   LayoutDashboard,
   CreditCard,
   BarChart3,
-  Wallet,
   Menu,
   X,
+  Github,
+  Eye,
 } from 'lucide-react'
 
 type Page = 'home' | 'transactions' | 'analytics'
 
 const navigation = [
-  { id: 'home' as Page,         label: 'Dashboard',     icon: LayoutDashboard },
-  { id: 'transactions' as Page, label: 'Transactions',  icon: CreditCard },
-  { id: 'analytics' as Page,    label: 'Analytics',     icon: BarChart3 },
+  { id: 'home' as Page, label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'transactions' as Page, label: 'Transactions', icon: CreditCard },
+  { id: 'analytics' as Page, label: 'Analytics', icon: BarChart3 },
 ]
 
 function App() {
@@ -25,10 +29,10 @@ function App() {
 
   const renderPage = () => {
     switch (currentPage) {
-      case 'home':         return <HomePage onNavigate={setCurrentPage} />
+      case 'home': return <HomePage onNavigate={setCurrentPage} />
       case 'transactions': return <TransactionsPage />
-      case 'analytics':    return <AnalyticsPage />
-      default:             return <HomePage onNavigate={setCurrentPage} />
+      case 'analytics': return <AnalyticsPage />
+      default: return <HomePage onNavigate={setCurrentPage} />
     }
   }
 
@@ -57,14 +61,9 @@ function App() {
       >
         {/* Brand */}
         <div className="flex items-center gap-2.5 px-5 py-5 border-b border-border">
-          <div
-            className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-            style={{ background: 'oklch(0.65 0.22 280 / 20%)', border: '1px solid oklch(0.65 0.22 280 / 30%)' }}
-          >
-            <Wallet className="h-4 w-4" style={{ color: 'oklch(0.75 0.20 280)' }} />
-          </div>
+          <FinSightLogo className="h-8 w-8 flex-shrink-0" />
           <div>
-            <p className="text-sm font-bold text-foreground leading-tight">FinanceIQ</p>
+            <p className="text-sm font-bold text-foreground leading-tight">FinSight</p>
             <p className="text-xs text-muted-foreground">Personal Finance</p>
           </div>
         </div>
@@ -76,7 +75,14 @@ function App() {
 
         {/* Footer */}
         <div className="px-5 py-4 border-t border-border">
-          <p className="text-xs text-muted-foreground">Phase 1 MVP · v1.0</p>
+          <a
+            href="https://github.com/arul17gupta/FinSight"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <Github className="h-3.5 w-3.5" /> View source on GitHub
+          </a>
         </div>
       </aside>
 
@@ -95,8 +101,8 @@ function App() {
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-border">
               <div className="flex items-center gap-2">
-                <Wallet className="h-5 w-5" style={{ color: 'oklch(0.75 0.20 280)' }} />
-                <span className="font-bold text-foreground">FinanceIQ</span>
+                <FinSightLogo className="h-6 w-6" />
+                <span className="font-bold text-foreground">FinSight</span>
               </div>
               <button onClick={() => setSidebarOpen(false)} className="text-muted-foreground hover:text-foreground">
                 <X className="h-5 w-5" />
@@ -124,8 +130,8 @@ function App() {
             <Menu className="h-5 w-5" />
           </button>
           <div className="flex items-center gap-2">
-            <Wallet className="h-4 w-4" style={{ color: 'oklch(0.75 0.20 280)' }} />
-            <span className="font-bold text-foreground text-sm">FinanceIQ</span>
+            <FinSightLogo className="h-5 w-5" />
+            <span className="font-bold text-foreground text-sm">FinSight</span>
           </div>
           <div className="ml-auto text-xs text-muted-foreground">
             {navigation.find(n => n.id === currentPage)?.label}
@@ -134,9 +140,27 @@ function App() {
 
         {/* Page content */}
         <main className="flex-1 overflow-y-auto">
-          {renderPage()}
+          <ServerWakeGate>
+            <DemoBanner />
+            {renderPage()}
+          </ServerWakeGate>
         </main>
       </div>
+    </div>
+  )
+}
+
+// Shown only on the public demo, where the server rejects every write
+function DemoBanner() {
+  const { readOnly } = useAppConfig()
+  if (!readOnly) return null
+  return (
+    <div
+      data-testid="demo-readonly-banner"
+      className="flex items-center gap-2 px-6 py-2 text-xs text-muted-foreground border-b border-border"
+    >
+      <Eye className="h-3.5 w-3.5 flex-shrink-0" />
+      Read-only demo with sample data. Run FinSight locally to add or edit transactions.
     </div>
   )
 }
