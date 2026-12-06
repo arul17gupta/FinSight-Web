@@ -2,16 +2,11 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { ErrorBoundary } from 'react-error-boundary'
 import { Github, Menu, X } from 'lucide-react'
-import {
-  ErrorFallback,
-  FinSightLogo,
-  GlobalAlerts,
-  PageSkeleton,
-  ServerWakeGate,
-} from '@/components/shared'
+import { ErrorFallback, FinSightLogo, PageSkeleton } from '@/components/shared'
 import { NAV_ITEMS, SOURCE_URL } from './constants'
 import { DemoBanner } from './demo-banner'
 import { SidebarNav } from './sidebar-nav'
+import { UserMenu } from './user-menu'
 
 const Brand = () => (
   <div className="flex items-center gap-2.5">
@@ -43,7 +38,8 @@ export const AppLayout = () => {
         <div className="flex-1 overflow-y-auto py-4">
           <SidebarNav />
         </div>
-        <div className="border-t border-border px-5 py-4">
+        <div className="space-y-4 border-t border-border px-5 py-4">
+          <UserMenu />
           <a
             href={SOURCE_URL}
             target="_blank"
@@ -80,6 +76,9 @@ export const AppLayout = () => {
             <div className="flex-1 overflow-y-auto py-4">
               <SidebarNav onNavigate={() => setDrawerOpen(false)} />
             </div>
+            <div className="border-t border-border px-5 py-4">
+              <UserMenu />
+            </div>
           </aside>
         </div>
       )}
@@ -105,18 +104,14 @@ export const AppLayout = () => {
         </header>
 
         <main ref={mainRef} className="flex-1 overflow-y-auto">
-          <ServerWakeGate>
-            <DemoBanner />
-            <ErrorBoundary FallbackComponent={ErrorFallback} resetKeys={[pathname]}>
-              <Suspense fallback={<PageSkeleton />}>
-                <Outlet />
-              </Suspense>
-            </ErrorBoundary>
-          </ServerWakeGate>
+          <DemoBanner />
+          <ErrorBoundary FallbackComponent={ErrorFallback} resetKeys={[pathname]}>
+            <Suspense fallback={<PageSkeleton />}>
+              <Outlet />
+            </Suspense>
+          </ErrorBoundary>
         </main>
       </div>
-
-      <GlobalAlerts />
     </div>
   )
 }

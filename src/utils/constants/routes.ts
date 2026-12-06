@@ -3,6 +3,9 @@ export const Routes = {
   HOME: '/',
   TRANSACTIONS: '/transactions',
   ANALYTICS: '/analytics',
+  ADMIN_USERS: '/admin/users',
+  LOGIN: '/login',
+  SIGNUP: '/signup',
 } as const
 
 export type AppRoute = (typeof Routes)[keyof typeof Routes]

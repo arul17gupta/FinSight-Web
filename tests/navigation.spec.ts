@@ -1,20 +1,22 @@
 /**
- * Navigation: every page loads from the sidebar (desktop) or the drawer (mobile),
- * deep links work, and unknown URLs show the 404 page.
+ * Navigation, as a recruiter in the read-only demo: every page loads from the sidebar
+ * (desktop) or the drawer (mobile), deep links work, and unknown URLs show the 404 page.
  */
 import { expect, test } from '@playwright/test'
+import { openRecruiterDemo } from './helpers'
 
 test.describe('navigation', () => {
+  test.beforeEach(async ({ page }) => {
+    await openRecruiterDemo(page)
+  })
+
   test('dashboard shows live totals and the health score', async ({ page }) => {
-    await page.goto('/')
     await expect(page.getByTestId('home-hero')).toBeVisible()
     await expect(page.getByTestId('home-stats')).toContainText('₹')
     await expect(page.getByTestId('health-score-value')).toHaveText(/\d+\/100/)
   })
 
   test('moves between pages and supports deep links', async ({ page, isMobile }) => {
-    await page.goto('/')
-
     const open = async (testId: string) => {
       if (isMobile) {
         await page.getByTestId('mobile-menu-btn').click()

@@ -1,8 +1,9 @@
 /**
- * Transactions: filter the list, add one through the form (with validation), edit it,
- * and delete it through the confirm dialog. Needs a server with writes allowed.
+ * Transactions: filter the demo data, then, in a fresh account, add one through the form
+ * (with validation), edit it, and delete it through the confirm dialog.
  */
 import { expect, test, type Page } from '@playwright/test'
+import { openRecruiterDemo, signUp } from './helpers'
 
 const uniqueName = () => `E2E test ${Date.now()}`
 
@@ -12,12 +13,9 @@ const pickOption = async (page: Page, triggerTestId: string, option: string) => 
 }
 
 test.describe('transactions', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/transactions')
-    await expect(page.getByTestId('transaction-list-row').first()).toBeVisible()
-  })
-
   test('filters by search, type and category, then clears', async ({ page }) => {
+    await openRecruiterDemo(page)
+    await page.getByTestId('nav-transactions-link').click()
     const rows = page.getByTestId('transaction-list-row')
 
     await page.getByTestId('transaction-filters-search-input').fill('rent')
@@ -38,6 +36,9 @@ test.describe('transactions', () => {
   })
 
   test('adds, edits and deletes a transaction', async ({ page }) => {
+    await signUp(page)
+    await page.getByTestId('nav-transactions-link').click()
+    await expect(page.getByTestId('transaction-list-empty')).toBeVisible()
     const name = uniqueName()
 
     // Validation stops an empty form

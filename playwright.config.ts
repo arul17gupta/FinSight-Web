@@ -3,8 +3,8 @@ import { defineConfig, devices } from '@playwright/test'
 /**
  * End-to-end tests against a running FinSight server.
  *
- * Start the server first (see README), then `pnpm test:e2e`. The specs expect the seeded demo
- * data with writes allowed (FINSIGHT_DEMO_SEED=true, FINSIGHT_DEMO_READ_ONLY=false).
+ * Start the server first (see README), then `pnpm test:e2e`. Read-only specs use the recruiter
+ * demo account (seeded by the server on start-up); specs that write sign up a fresh account.
  * They run in the installed Microsoft Edge, so no browser download is needed; set
  * PW_CHANNEL=chrome to use Chrome instead.
  */
